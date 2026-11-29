@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { ArrowUpRight, MapPin, Globe2 } from 'lucide-react';
 import { coverageAreas, expansionRegions } from '@/data/company';
 
@@ -12,7 +12,7 @@ export function Coverage() {
 				</div>
 				<div className="heading-aside">
 					<p>From our Kigali hub to every province, KulMax keeps perishable goods moving at the right temperature — and we are structured to grow into the wider East African region.</p>
-					<Link className="text-link" to="/coverage">View coverage & regional readiness <ArrowUpRight size={18} /></Link>
+					<Link className="text-link" href="/coverage">View coverage & regional readiness <ArrowUpRight size={18} /></Link>
 				</div>
 			</div>
 			<div className="coverage-grid">

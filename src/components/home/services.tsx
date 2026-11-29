@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { Snowflake, Truck, Route, ArrowUpRight, Package } from 'lucide-react';
 import { services } from '@/data/company';
 
@@ -16,14 +16,14 @@ export function Services() {
 				</div>
 				<div className="heading-aside">
 					<p>Cold-chain logistics is what we do best — refrigerated and frozen transport built around your perishable goods. And when you have other products to move, we handle those too.</p>
-					<Link className="text-link" to="/services">Discover all services <ArrowUpRight size={18} /></Link>
+					<Link className="text-link" href="/services">Discover all services <ArrowUpRight size={18} /></Link>
 				</div>
 			</div>
 			<div className="service-grid">
 				{coldServices.map((service, i) => {
 					const Icon = icons[i];
 					return (
-						<Link to={`/services/${service.slug}`} className="service-card" key={service.slug}>
+						<Link href={`/services/${service.slug}`} className="service-card" key={service.slug}>
 							<div className="service-card-top">
 								<Icon size={30} strokeWidth={1.5} />
 								<span>{service.number}</span>
@@ -43,7 +43,7 @@ export function Services() {
 						<h3>We also move ambient-temperature goods.</h3>
 						<p>Not every product needs refrigeration. For parcels and other products that travel well at ambient temperature, we offer the same careful handling, planning and delivery visibility across Rwanda.</p>
 					</div>
-					<Link to={`/services/${ambientService.slug}`} className="text-link">Explore ambient transport <ArrowUpRight size={18} /></Link>
+					<Link href={`/services/${ambientService.slug}`} className="text-link">Explore ambient transport <ArrowUpRight size={18} /></Link>
 				</div>
 			)}
 		</section>

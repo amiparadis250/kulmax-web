@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { ArrowUpRight, MapPin, Globe2, Truck } from 'lucide-react';
 import { coverageAreas, expansionRegions, contactInfo } from '@/data/company';
 
@@ -10,7 +10,7 @@ export function CoverageContent() {
 					<p className="eyebrow">COVERAGE & REGIONAL READINESS</p>
 					<h2>Cold-chain logistics,<br />nationwide and growing.</h2>
 					<p>KulMax operates refrigerated and frozen transport from a central Kigali hub, connecting producers, distributors and retailers across all five provinces of Rwanda. Our network is structured to extend into the wider East African Community as regional demand grows.</p>
-					<Link to="/contact" className="button primary">Request a quotation <ArrowUpRight size={18} /></Link>
+					<Link href="/contact" className="button primary">Request a quotation <ArrowUpRight size={18} /></Link>
 				</div>
 				<div className="coverage-stat">
 					<Truck size={28} strokeWidth={1.5} />
@@ -49,7 +49,7 @@ export function CoverageContent() {
 					<p className="eyebrow">READY TO MOVE?</p>
 					<h2>Ask about a route<br />in your region.</h2>
 				</div>
-				<Link className="button yellow" to="/contact">Talk to our team <ArrowUpRight size={19} /></Link>
+				<Link className="button yellow" href="/contact">Talk to our team <ArrowUpRight size={19} /></Link>
 			</div>
 
 			<p className="form-hint coverage-foot">Hub: {contactInfo.street}, {contactInfo.city}, {contactInfo.country}. Contact us to confirm availability for your specific route and temperature requirements.</p>

@@ -1,5 +1,7 @@
+'use client';
+
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { useLocation } from 'react-router';
+import { usePathname } from 'next/navigation';
 
 type DisclosureOptions = {
 	isInitiallyOpen?: boolean;
@@ -32,7 +34,7 @@ export function useDisclosure({
 	const [isOpen, setIsOpen] = useState(isInitiallyOpen);
 	const panelId = useId();
 	const triggerRef = useRef<HTMLElement | null>(null);
-	const { pathname } = useLocation();
+	const pathname = usePathname();
 	const previousPathname = useRef(pathname);
 
 	const open = useCallback(() => setIsOpen(true), []);

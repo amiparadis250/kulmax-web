@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import type { RecordModel } from '@/lib/db-client';
 import { useRecords } from '@/hooks/use-records';

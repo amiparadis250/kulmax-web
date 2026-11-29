@@ -1,4 +1,6 @@
-import { Link } from 'react-router';
+'use client';
+
+import Link from 'next/link';
 import { ArrowUpRight, Plus, Minus } from 'lucide-react';
 import { useState } from 'react';
 import { faqs } from '@/data/company';
@@ -14,7 +16,7 @@ export function Faq() {
 				</div>
 				<div className="heading-aside">
 					<p>Common questions about KulMax cold-chain transport, coverage and quotations in Rwanda.</p>
-					<Link className="text-link" to="/faq">See all FAQs <ArrowUpRight size={18} /></Link>
+					<Link className="text-link" href="/faq">See all FAQs <ArrowUpRight size={18} /></Link>
 				</div>
 			</div>
 			<div className="faq-list">

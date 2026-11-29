@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { MapPin, Trash2 } from 'lucide-react';
 import { useFormSubmission } from '@/hooks/use-form-submission';

@@ -3,7 +3,7 @@ import tailwindAnimate from 'tailwindcss-animate';
 /** @type {import('tailwindcss').Config} */
 export default {
 	darkMode: ['class'],
-	content: ['./src/**/*.{js,jsx,ts,tsx}'],
+	content: ['./src/**/*.{js,jsx,ts,tsx,mdx}'],
 	theme: {
 		container: {
 			center: true,

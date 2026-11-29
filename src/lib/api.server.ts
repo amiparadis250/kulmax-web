@@ -1,208 +1,91 @@
-/**
- * Helpers for `/api/*` resource routes: JSON responses, security headers,
- * rate limiting, body-size limits, and a single error shape.
- *
- * Wrap every resource route handler in `withApi`: there is no global middleware
- * in this app, so the wrapper is what applies these concerns to a route.
- */
-import logger from '@/lib/logger.server';
-import { clientIdentifier, consumeRateLimit, rateLimitHeaders } from '@/lib/rate-limit.server';
+import 'server-only';
+import { DbError, verifyToken } from '@/lib/db.server';
 
-export const BODY_LIMIT_BYTES = 20 * 1024 * 1024;
+const AUTH_ATTEMPTS = 10;
+const AUTH_WINDOW_MS = 60 * 1000; // 1 minute
+const BODY_LIMIT_BYTES = 1024 * 1024; // 1 MB, as the old Express JSON parser allowed
+
+export const errorResponse = (status: number, message: string, data: Record<string, unknown> = {}) =>
+	Response.json({ status, message, data }, { status });
 
 /**
- * Applied to API responses only. Page responses must stay untouched, because
- * framing and CSP headers break embedding the site in a preview iframe.
- * Transport security (HSTS) belongs to the proxy in front of this server.
- *
- * `Cache-Control: no-store` is defence in depth, not a guarantee: the platform
- * edge cache rewrites this header on published domains and caches `/api/*` GET
- * responses by URL for all visitors. Per-user or authenticated endpoints must
- * therefore be actions (POST) — never GET. Handlers returning public,
- * cache-friendly data may override by setting their own Cache-Control
- * (existing headers are never overwritten here).
+ * The visitor's address as the proxy in front of the app reports it. Without a
+ * proxy every request shares the `unknown` bucket.
  */
-const SECURITY_HEADERS: Record<string, string> = {
-	'Cache-Control': 'no-store',
-	'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
-	'Cross-Origin-Resource-Policy': 'same-origin',
-	'Referrer-Policy': 'no-referrer',
-	'X-Content-Type-Options': 'nosniff',
-	'X-Frame-Options': 'DENY',
-	'X-Permitted-Cross-Domain-Policies': 'none',
-};
+const clientAddress = (request: Request) =>
+	request.headers.get('x-real-ip')?.trim()
+	|| request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+	|| 'unknown';
 
-export type ApiArgs = {
-	request: Request;
-	params: Record<string, string | undefined>;
-};
+type Attempts = Map<string, { count: number; reset: number }>;
 
-type ApiHandler = (args: ApiArgs) => unknown;
+const globalAttempts = globalThis as typeof globalThis & { __kulmaxAuthAttempts?: Attempts };
 
-const withExtraHeaders = (response: Response, extra: Record<string, string>): Response => {
-	const headers = new Headers(response.headers);
+/** A small per-IP brake on password guessing and sign-up spam. Returns false once spent. */
+export const allowAuthAttempt = (request: Request): boolean => {
+	const attempts = (globalAttempts.__kulmaxAuthAttempts ??= new Map());
+	const key = clientAddress(request);
+	const now = Date.now();
+	const entry = attempts.get(key);
 
-	for (const [name, value] of Object.entries(extra)) {
-		if (!headers.has(name)) {
-			headers.set(name, value);
-		}
+	if (!entry || entry.reset < now) {
+		attempts.set(key, { count: 1, reset: now + AUTH_WINDOW_MS });
+
+		return true;
 	}
 
-	return new Response(response.body, {
-		status: response.status,
-		statusText: response.statusText,
-		headers,
-	});
+	entry.count += 1;
+
+	return entry.count <= AUTH_ATTEMPTS;
 };
 
-/** JSON response carrying the API security headers. */
-export const json = (value: unknown, init: ResponseInit = {}): Response =>
-	withExtraHeaders(Response.json(value, init), SECURITY_HEADERS);
+/** The signed-in user for the request's bearer token, or null. */
+export const authFrom = (request: Request) => verifyToken(request.headers.get('authorization'));
 
-/** Client-error response — use for input validation, never for server failures. */
-export const apiError = (status: number, message: string): Response => json({ error: message }, { status });
+/** Reads a JSON object body, capped at 1 MB. An empty body reads as `{}`. */
+export const readJson = async (request: Request): Promise<Record<string, unknown>> => {
+	const declared = Number(request.headers.get('content-length'));
 
-const serverError = (error: unknown): Response => {
-	const isProduction = process.env.NODE_ENV === 'production';
-	const cause = error instanceof Error ? error : new Error(String(error));
-
-	return json(
-		{
-			message: 'Something went wrong!',
-			...(!isProduction && {
-				error: {
-					name: cause.name,
-					message: cause.message,
-					stack: cause.stack,
-				},
-			}),
-		},
-		{ status: 500 },
-	);
-};
-
-/** Methods whose responses the edge cache may store and replay to other visitors. */
-const SHARED_CACHE_METHODS = new Set(['GET', 'HEAD']);
-
-const runHandler = async (handler: ApiHandler, args: ApiArgs): Promise<Response> => {
-	const verdict = await consumeRateLimit(clientIdentifier(args.request));
-
-	// The one answer that depends on the caller even on GET. The edge never
-	// stores an error status, so the refusal stays with the caller it is for.
-	if (verdict.isLimited) {
-		return withExtraHeaders(apiError(429, 'Too many requests, please try again later'), rateLimitHeaders(verdict));
+	if (Number.isFinite(declared) && declared > BODY_LIMIT_BYTES) {
+		throw new DbError(413, 'Request entity too large.');
 	}
 
-	// A stored response would hand one caller's counters to every visitor.
-	const extraHeaders = SHARED_CACHE_METHODS.has(args.request.method) ? {} : rateLimitHeaders(verdict);
+	const text = await request.text();
+
+	if (text.length > BODY_LIMIT_BYTES) {
+		throw new DbError(413, 'Request entity too large.');
+	}
+
+	if (!text.trim()) {
+		return {};
+	}
 
 	try {
-		const result = await handler(args);
-		const response = result instanceof Response ? withExtraHeaders(result, SECURITY_HEADERS) : json(result ?? null);
+		const body: unknown = JSON.parse(text);
 
-		return withExtraHeaders(response, extraHeaders);
-	} catch (error) {
-		// `redirect()` and thrown validation responses are control flow, not failures.
-		if (error instanceof Response) {
-			return withExtraHeaders(error, extraHeaders);
-		}
-
-		logger.error(error instanceof Error ? error.message : error, error instanceof Error ? error.stack : undefined);
-
-		return withExtraHeaders(serverError(error), extraHeaders);
-	}
-};
-
-/**
- * Wraps a resource route `loader` / `action`. Rate limits the caller, adds
- * security headers, logs the request, and turns any thrown error into the shared
- * 500 shape — so handlers can `throw new Error(...)` instead of building error
- * responses. `RateLimit-*` headers go on `action` responses and on the 429 only.
- */
-export const withApi = (handler: ApiHandler): ((args: ApiArgs) => Promise<Response>) => {
-	return async (args: ApiArgs) => {
-		const startedAt = Date.now();
-		const response = await runHandler(handler, args);
-		const { pathname } = new URL(args.request.url);
-
-		logger.info(`${args.request.method} ${pathname} ${response.status} ${Date.now() - startedAt}ms`);
-
-		return response;
-	};
-};
-
-/**
- * Reads the body while enforcing `BODY_LIMIT_BYTES`.
- *
- * `content-length` alone is not a limit: it is absent on chunked/streamed
- * requests, so a client can omit it and send unbounded data. Counting bytes as
- * they arrive and aborting mid-stream is what actually caps memory, so both
- * readers below go through here.
- */
-const readBodyWithinLimit = async (request: Request): Promise<Buffer> => {
-	const declaredLength = Number(request.headers.get('content-length'));
-
-	if (Number.isFinite(declaredLength) && declaredLength > BODY_LIMIT_BYTES) {
-		throw apiError(413, 'Request body too large');
-	}
-
-	if (!request.body) {
-		return Buffer.alloc(0);
-	}
-
-	const reader = request.body.getReader();
-	const chunks: Uint8Array[] = [];
-	let receivedBytes = 0;
-
-	try {
-		for (;;) {
-			const { done, value } = await reader.read();
-
-			if (done) {
-				break;
-			}
-
-			if (!value) {
-				continue;
-			}
-
-			receivedBytes += value.byteLength;
-
-			if (receivedBytes > BODY_LIMIT_BYTES) {
-				await reader.cancel();
-
-				throw apiError(413, 'Request body too large');
-			}
-
-			chunks.push(value);
-		}
-	} finally {
-		reader.releaseLock();
-	}
-
-	return Buffer.concat(chunks);
-};
-
-/** `request.json()` with a 20MB cap — nothing else limits how much a client can send. */
-export const readJsonBody = async <T>(request: Request): Promise<T> => {
-	const body = (await readBodyWithinLimit(request)).toString('utf8');
-
-	try {
-		return JSON.parse(body) as T;
+		return typeof body === 'object' && body !== null && !Array.isArray(body) ? body as Record<string, unknown> : {};
 	} catch {
-		throw apiError(400, 'Invalid JSON body');
+		throw new DbError(400, 'Invalid JSON body.');
 	}
 };
 
-/** `request.formData()` with the same 20MB limit. */
-export const readFormData = async (request: Request): Promise<FormData> => {
-	const body = await readBodyWithinLimit(request);
-	const contentType = request.headers.get('content-type');
+/** Runs a handler and turns its result, or a thrown `DbError`, into the API's response shape. */
+export const handle = async (run: () => unknown): Promise<Response> => {
+	try {
+		const result = await run();
 
-	// Re-parse from the size-checked buffer; the content type carries the
-	// multipart boundary, so formData() cannot decode without it. Response takes a
-	// web BodyInit, which a Node Buffer is not, hence the Uint8Array view.
-	return new Response(new Uint8Array(body), {
-		...(contentType && { headers: { 'content-type': contentType } }),
-	}).formData();
+		if (result instanceof Response) {
+			return result;
+		}
+
+		return result === undefined ? new Response(null, { status: 204 }) : Response.json(result);
+	} catch (error) {
+		if (error instanceof DbError) {
+			return errorResponse(error.status, error.message, error.data);
+		}
+
+		console.error('[db] request failed', error);
+
+		return errorResponse(500, 'Something went wrong while processing your request.');
+	}
 };

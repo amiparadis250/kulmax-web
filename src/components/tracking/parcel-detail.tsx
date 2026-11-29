@@ -1,3 +1,5 @@
+'use client';
+
 import { CheckCircle2, MapPin, Thermometer, CalendarDays } from 'lucide-react';
 import { useRecords } from '@/hooks/use-records';
 import { db } from '@/lib/db-client';

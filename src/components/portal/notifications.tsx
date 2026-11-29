@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { Bell, Check } from 'lucide-react';
 import { useRecords } from '@/hooks/use-records';

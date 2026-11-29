@@ -1,4 +1,6 @@
-import { Link } from 'react-router';
+'use client';
+
+import Link from 'next/link';
 import { ArrowUpRight, Plus, Minus } from 'lucide-react';
 import { useState } from 'react';
 import { faqs } from '@/data/company';
@@ -31,7 +33,7 @@ export function FaqContent() {
 					<p className="eyebrow">STILL HAVE QUESTIONS?</p>
 					<h2>Let’s talk about<br />your cold-chain needs.</h2>
 				</div>
-				<Link className="button yellow" to="/contact">Request a quotation <ArrowUpRight size={19} /></Link>
+				<Link className="button yellow" href="/contact">Request a quotation <ArrowUpRight size={19} /></Link>
 			</div>
 		</section>
 	);

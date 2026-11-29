@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowUpRight } from 'lucide-react';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { useRecords } from '@/hooks/use-records';

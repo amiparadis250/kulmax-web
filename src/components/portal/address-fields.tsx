@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { MapPin } from 'lucide-react';
 import { africanCountries, districtsByCountry } from '@/data/locations';

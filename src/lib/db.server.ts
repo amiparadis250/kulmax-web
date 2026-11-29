@@ -8,6 +8,7 @@
  *
  * File location: `DB_PATH` from the environment, default `data/kulmax.db`.
  */
+import 'server-only';
 import { createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -250,7 +251,8 @@ export type ChangeEvent = { collection: string; action: 'create' | 'update' | 'd
 const globalStore = globalThis as typeof globalThis & { __kulmaxStore?: Store };
 
 const openStore = (): Store => {
-	const file = path.resolve(process.env.DB_PATH || path.join(process.cwd(), 'data', 'kulmax.db'));
+	// The database is opened at runtime, so the build must not trace it into the bundle.
+	const file = path.resolve(/* turbopackIgnore: true */ process.env.DB_PATH || path.join(process.cwd(), 'data', 'kulmax.db'));
 
 	fs.mkdirSync(path.dirname(file), { recursive: true });
 
@@ -285,7 +287,11 @@ const openStore = (): Store => {
 
 // One connection per process, kept across dev hot reloads of this module.
 const store = (): Store => {
-	globalStore.__kulmaxStore ??= openStore();
+	if (!globalStore.__kulmaxStore) {
+		globalStore.__kulmaxStore = openStore();
+		// Set before this runs, so its own store() calls reuse the connection.
+		ensureAdmin();
+	}
 
 	return globalStore.__kulmaxStore;
 };

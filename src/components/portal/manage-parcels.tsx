@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { useRecords } from '@/hooks/use-records';
 import { useFormSubmission } from '@/hooks/use-form-submission';

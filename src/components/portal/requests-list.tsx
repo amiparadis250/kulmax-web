@@ -1,3 +1,5 @@
+'use client';
+
 import { Package, RefreshCw } from 'lucide-react';
 import { useRecords } from '@/hooks/use-records';
 import type { ShippingRequest } from '@/lib/portal-types';

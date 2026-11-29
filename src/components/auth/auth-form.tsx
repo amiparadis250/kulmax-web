@@ -1,5 +1,8 @@
+'use client';
+
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { db } from '@/lib/db-client';
@@ -19,8 +22,8 @@ export function AuthForm() {
 	const [error, setError] = useState('');
 	const [message, setMessage] = useState('');
 	const auth = useAuth();
-	const navigate = useNavigate();
-	const [params] = useSearchParams();
+	const router = useRouter();
+	const params = useSearchParams();
 
 	async function submit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -49,7 +52,7 @@ export function AuthForm() {
 					await auth.login(email, password);
 				}
 				const next = params.get('next');
-				navigate(next?.startsWith('/portal') || next?.startsWith('/tracking') ? next : '/portal');
+				router.push(next?.startsWith('/portal') || next?.startsWith('/tracking') ? next : '/portal');
 			}
 		} catch {
 			setError(
@@ -108,7 +111,7 @@ export function AuthForm() {
 								</label>
 							</div>
 							<label>Password<input name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
-							<label className="check-label"><input type="checkbox" required /> I agree to the <Link to="/privacy">privacy notice</Link>.</label>
+							<label className="check-label"><input type="checkbox" required /> I agree to the <Link href="/privacy">privacy notice</Link>.</label>
 						</>
 					)}
 					{mode === 'login' && (

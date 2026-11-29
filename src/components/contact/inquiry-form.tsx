@@ -1,3 +1,5 @@
+'use client';
+
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
 import { useFormSubmission } from '@/hooks/use-form-submission';
 import { db } from '@/lib/db-client';

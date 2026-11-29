@@ -1,8 +1,0 @@
-import type { Route } from './+types/industries';
-import { seo } from '@/lib/seo';
-import { heroImage, industries } from '@/data/company';
-import { PageIntro } from '@/components/page-intro';
-import { DirectoryContent } from '@/components/directory-content';
-export function loader({ params }: Route.LoaderArgs) { const selected = params.slug ? industries.find(s => s.slug === params.slug) : undefined; if (params.slug && !selected) throw new Response('Not found', { status: 404 }); return { selected }; }
-export function meta({ matches, location, loaderData }: Route.MetaArgs) { const item = loaderData?.selected; return seo({ matches, location }, { title: item ? `${item.title} cold-chain logistics in Rwanda | KulMax` : 'Industries we serve | KulMax cold-chain logistics Rwanda', description: item?.description ?? 'KulMax serves agribusiness, restaurants, hotels, supermarkets and food distributors in Rwanda with cold-chain logistics shaped around perishable goods.', image: heroImage, jsonLd: { '@context': 'https://schema.org', '@type': 'CollectionPage', name: 'Industries served by KulMax cold-chain logistics' } }); }
-export default function IndustriesPage({ loaderData }: Route.ComponentProps) { const item = loaderData.selected; return <main><PageIntro eyebrow="INDUSTRIES WE SERVE" title={item ? `Fresh solutions for ${item.title.toLowerCase()}.` : 'Where freshness matters, we deliver care.'} description={item?.description ?? 'Every industry has its own rhythm. We shape our transport and distribution approach around yours.'} /><DirectoryContent entries={industries} base="/industries" detail={item ? { ...item, points: item.needs } : undefined} /></main>; }

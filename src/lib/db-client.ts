@@ -1,7 +1,7 @@
 /**
  * Browser client for the site's built-in API at `/api/db` (see
- * `db-api.server.ts`). The session token lives in localStorage, so auth is
- * read after hydration (see `use-auth.ts` and `require-auth.ts`).
+ * `app/api/db/[...path]/route.ts`). The session token lives in localStorage, so auth is
+ * read after hydration (see `use-auth.ts` and `components/portal/portal-gate.tsx`).
  */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
