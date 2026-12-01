@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Roboto } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import { brandLogo } from '@/data/company';
 import { siteOrigin } from '@/lib/site';
 import { SiteHeader } from '@/components/site-header';
@@ -7,10 +7,11 @@ import { SiteFooter } from '@/components/site-footer';
 import { FloatingWhatsApp } from '@/components/floating-whatsapp';
 import './globals.css';
 
-const roboto = Roboto({
+// Same typeface as the staff portal (Kulmax-frontend). Inter is a variable font: every weight
+// the site uses (400–800, including the 650 headline) comes from one file.
+const inter = Inter({
 	subsets: ['latin'],
-	weight: ['400', '500', '600', '700', '800'],
-	variable: '--font-roboto',
+	variable: '--font-inter',
 	display: 'swap',
 });
 
@@ -30,7 +31,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
 	return (
 		// suppressHydrationWarning absorbs attributes injected by browser extensions; one element deep.
-		<html lang="en" className={roboto.variable} suppressHydrationWarning>
+		<html lang="en" className={inter.variable} suppressHydrationWarning>
 			<body suppressHydrationWarning>
 				<div id="root">
 					<SiteHeader />

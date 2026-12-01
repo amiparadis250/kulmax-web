@@ -5,7 +5,7 @@
 @layer base {
  :root { --background: 0 0% 100%; --foreground: 152 25% 12%; --card: 0 0% 100%; --card-foreground: 152 25% 12%; --popover: 0 0% 100%; --popover-foreground: 152 25% 12%; --primary: 149 100% 29.6%; --primary-foreground: 0 0% 100%; --secondary: 145 24% 94%; --secondary-foreground: 152 25% 12%; --muted: 140 10% 96%; --muted-foreground: 150 6% 43%; --accent: 48 100% 52%; --accent-foreground: 152 25% 12%; --destructive: 0 72% 43%; --destructive-foreground: 0 0% 100%; --border: 145 10% 87%; --input: 145 10% 82%; --ring: 149 100% 29.6%; --radius: .35rem; --forest: #0b3526; --green: #009748; --yellow: #ffcc0a; --ink: #15251e; --stone: #f5f6f3; --mint: #edf4ee; --gray: #667069; }
  * { box-sizing: border-box; }
- body { margin: 0; font-family: 'Bahnschrift', var(--font-roboto), 'Roboto', Arial, sans-serif; color: var(--ink); background: white; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+ body { margin: 0; font-family: var(--font-inter), 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); background: white; overflow-x: clip; -webkit-font-smoothing: antialiased; }
  h1,h2,h3,p,figure { margin: 0; }
  h1,h2,h3 { font-weight: 600; }
  h1,h2 { letter-spacing: -.035em; }
