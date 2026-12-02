@@ -1,4 +1,5 @@
 import { type FormEvent, useCallback, useState } from 'react';
+import { isApiError } from '@/integrations/client';
 
 /** Name of the hidden field bots fill in and people never see. */
 export const HONEYPOT_FIELD = 'company_website';
@@ -33,8 +34,12 @@ const toValues = (formData: FormData): FormValues => {
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
 
-/** The API answers a failed create with `response.data[field].message`. */
+/** Per-field messages: the backend's 422 (`ApiError`), or the old store's `response.data[field].message`. */
 const fieldErrorsFrom = (error: unknown): FieldErrors => {
+	if (isApiError(error)) {
+		return error.fieldErrors;
+	}
+
 	const data = isRecord(error) && isRecord(error.response) ? error.response.data : null;
 
 	if (!isRecord(data)) {
@@ -63,7 +68,7 @@ const HONEYPOT_STYLE = {
  * message and the layout.
  *
  *   // a public, create-only collection
- *   const form = useFormSubmission({ submit: (_values, data) => db.collection('inquiries').create(data) });
+ *   const form = useFormSubmission({ submit: (values) => sendInquiry(toInquiry(values)) });
  *
  *   <form onSubmit={form.onSubmit}>
  *     <input {...form.honeypotProps} />

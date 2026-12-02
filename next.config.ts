@@ -12,6 +12,8 @@ const API_SECURITY_HEADERS = [
 ];
 
 const nextConfig: NextConfig = {
+	// Self-contained server in .next/standalone for the Docker image (see Dockerfile).
+	output: 'standalone',
 	poweredByHeader: false,
 	images: {
 		remotePatterns: [

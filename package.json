@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3001",
     "build": "next build",
-    "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "start": "next start -p 3001",
+    "typecheck": "tsc --noEmit",
+    "api:types": "npx -y openapi-typescript@7 ${API_URL:-http://localhost:8000}/openapi.json -o src/integrations/types/schema.d.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

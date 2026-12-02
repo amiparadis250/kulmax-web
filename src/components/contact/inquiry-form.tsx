@@ -1,12 +1,21 @@
 'use client';
 
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import { useFormSubmission } from '@/hooks/use-form-submission';
-import { db } from '@/lib/db-client';
+import { useFormSubmission, type FormValues } from '@/hooks/use-form-submission';
+import { sendInquiry } from '@/integrations/auth';
+import type { InquiryBody } from '@/integrations/types';
 import { services } from '@/data/company';
 
+const FIELDS = ['company', 'phone', 'service', 'commodity', 'origin', 'destination', 'temperature_range', 'volume', 'timeline', 'message'] as const;
+
+/** Form values → the backend's `InquiryIn` (empty optional fields become null). */
+const toInquiry = (values: FormValues): InquiryBody => {
+	const get = (name: string) => String(values[name] ?? '').trim();
+	return { name: get('name'), email: get('email'), ...Object.fromEntries(FIELDS.map((f) => [f, get(f) || null])) };
+};
+
 export function InquiryForm() {
-	const form = useFormSubmission({ submit: (_values, data) => db.collection('inquiries').create(data) });
+	const form = useFormSubmission({ submit: (values) => sendInquiry(toInquiry(values)) });
 	return (
 		<section className="section contact-layout">
 			<div>
@@ -37,7 +46,7 @@ export function InquiryForm() {
 				<p className="form-hint">Your contact details are kept private and used to respond to your inquiry.</p>
 				<button className="button primary" disabled={form.isSubmitting}>{form.isSubmitting ? 'Sending request…' : 'Request a quotation'}<ArrowUpRight size={18} /></button>
 				{form.isSuccess && <p className="success" role="status"><CheckCircle2 size={18} /> Your quotation request has been received. Our team will review your requirements and respond shortly. Thank you for contacting KulMax.</p>}
-				{form.isError && <div role="alert" className="error"><p>We couldn’t send your request. Check your details and try again.</p>{Object.entries(form.fieldErrors).map(([field, message]) => <p key={field}>{field.replaceAll('_', ' ')}: {message}</p>)}</div>}
+				{form.isError && <div role="alert" className="error"><p>{form.errorStatus === 429 ? 'You have sent several requests in a short time. Please wait an hour, or call us.' : form.errorStatus === 0 ? 'We can’t reach KulMax right now. Check your connection and try again.' : 'We couldn’t send your request. Check your details and try again.'}</p>{Object.entries(form.fieldErrors).map(([field, message]) => <p key={field}>{field.replaceAll('_', ' ')}: {message}</p>)}</div>}
 			</form>
 		</section>
 	);
