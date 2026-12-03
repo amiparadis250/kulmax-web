@@ -1,6 +1,6 @@
 # Kulmax website + client portal (Next.js, standalone server).
 # NEXT_PUBLIC_* values are baked in at build time, so they are build arguments:
-#   docker build --build-arg NEXT_PUBLIC_API_URL=https://api.kulmax.tech --build-arg SITE_URL=https://kulmax.tech -t kulmax-web .
+#   docker build --build-arg NEXT_PUBLIC_API_URL=https://api.kulmaxapp.tech --build-arg SITE_URL=https://kulmaxapp.tech -t kulmax-web .
 
 FROM node:22-alpine AS deps
 WORKDIR /app
