@@ -3,8 +3,8 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
-# SQLite database and secrets
-data/
+# Old SQLite data folder (root only: src/data/ holds site content and must be committed) and secrets
+/data/
 .env
 .env*.local
 *.log
